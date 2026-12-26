@@ -91,6 +91,12 @@ Objects of a parent class should be replaceable with objects of its child classe
 
 Subtypes must be substitutable for their base types without altering the correctness of the program.
 
+or
+
+subclasses should be substitutable for their base classes
+
+(In simple terms code should not break if client pass chiled class obj insted of parent class obj)
+
 Ex:
 
 Suppose we have a parent class called Bird.
@@ -108,6 +114,8 @@ If Penguin inherits from Bird and is forced to implement fly(), we have a design
 Instead of putting flying behavior inside the general Bird class, separate it into an interface.
 
 <b>Note:</b> LSP means a child class must be able to replace its parent class without breaking the expected behavior of the application.
+
+![alt text](../diagrams/LSP.png)
 
 ## I — Interface Segregation Principle (ISP)
 
