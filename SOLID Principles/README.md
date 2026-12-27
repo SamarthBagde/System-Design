@@ -117,11 +117,81 @@ Instead of putting flying behavior inside the general Bird class, separate it in
 
 ![alt text](../diagrams/LSP.png)
 
+
+### LSP compliance hinges on three broad categories of rules, each with sub-rules:
+
+### 1. Signature Rules:
+
+Ensure that method overrides preserve the contractual interface of the parent:
+
+- a. Method Argument Rule
+
+    The overridden method in the subclass must accept the same argument types as the parent, or wider (a “broader” type up the inheritance chain).
+
+    Ex: If the parent method takes a String, the child override must also take String (or a supertype, e.g., Object), never an unrelated type like Integer.
+    
+- b. Return Type Rule
+
+    The subclass’s return type must be the same as the parent’s, or narrower (a subtype)
+
+    Ex: Covariant returns are allowed (e.g., parent returns Animal; child can return Dog), but not contravariant (e.g., child cannot return Object if the parent returns
+Animal)
+
+- c. Exception Rule
+
+    The subclass may throw fewer or more specific exceptions than the parent, but never broader exceptions that the client is not expecting.
+
+    Ex: If the parent method declares it throws RuntimeError, the child can throw IndexOutOfBoundsException (a subtype) but not a totally unrelated exception like OutOfMemoryError if it isn’t within that hierarchy.
+
+### 2. Property Rules:
+
+Ensure that the subclass preserves key “properties” of the parent class:
+
+- a. Class Invariant
+
+    Any invariant (a condition that must always hold true) specified on the parent must not be violated by the subclass.
+
+    Ex: A BankAccount class may mandate that balance >= 0. A subclass CheatAccount that allows negative balances breaks this invariant and thus violates LSP.
+
+- b. History Constraint
+
+    The subclass must preserve the “history” or lifecycle behavior of the parent. It cannot remove or disable operations that clients expect to always work.
+
+    Ex:  A FixedDepositAccount (subclass) that throws an exception on every withdrawal violates the parent’s guarantee that withdrawal is always allowed.
+
+
+### 3. Method Rules
+
+Ensure that method-specific preconditions and postconditions remain consistent:
+
+- a. Precondition (Method Rule – Before Execution)
+
+    Preconditions specify what must be true before a method executes.
+
+    A subclass may weaken (make less strict) the precondition (accept a broader range of inputs), but must not strengthen it (require more than the parent).
+
+    Ex: Parent requires 0 ≤ x ≤ 5; child can accept 0 ≤ x ≤ 10 (weaker), but not 0 ≤ x ≤ 3 (stronger), or clients that supply x = 7 would fail.
+
+
+- b. Postcondition (Method Rule – After Execution)
+
+    Postconditions specify what must be true after a method completes.
+
+    A subclass may strengthen the postcondition (guarantee more), but must not weaken it (guarantee less).
+
+    Ex: Parent brake() method guarantees “speed decreases”; a subclass HybridCar may also increase battery charge (strengthening), but must never leave speed unchanged or increased (weakening).
+
+
+
 ## I — Interface Segregation Principle (ISP)
 
-Clients should not be forced to depend on methods they do not use.
+Clients should not be forced to implement methods they do not need.
 
 Instead of creating one large interface containing many unrelated methods, create multiple smaller interfaces with specific responsibilities.
+
+or
+
+Many client specific interface are better than one general purpose interface
 
 Ex:
 
@@ -175,7 +245,7 @@ interface Fax {
 
 ## D — Dependency Inversion Principle (DIP)
 
-High-level modules should not depend on low-level modules. Both should depend on abstractions.
+High-level modules should not depend on low-level modules but rather both should depend on abstractions.
 
 Abstractions should not depend on details. Details should depend on abstractions.
 
